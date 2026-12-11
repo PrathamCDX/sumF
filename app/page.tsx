@@ -91,59 +91,59 @@ function MarkdownViewer({ content }: { content: string }) {
 }
 
 export default function Home() {
-  const [backendReady, setBackendReady] = useState(false);
+  const [backendReady, setBackendReady] = useState(true);
   const [url, setUrl] = useState("");
   const [summary, setSummary] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
-  useEffect(() => {
-    const controller = new AbortController();
+  // useEffect(() => {
+  //   const controller = new AbortController();
 
-    async function waitForBackend() {
-      while (!controller.signal.aborted) {
-        const attempt = new AbortController();
-        const stopAttempt = () => attempt.abort();
-        controller.signal.addEventListener("abort", stopAttempt, { once: true });
-        const timeout = window.setTimeout(stopAttempt, 10_000);
+  //   async function waitForBackend() {
+  //     while (!controller.signal.aborted) {
+  //       const attempt = new AbortController();
+  //       const stopAttempt = () => attempt.abort();
+  //       controller.signal.addEventListener("abort", stopAttempt, { once: true });
+  //       const timeout = window.setTimeout(stopAttempt, 10_000);
 
-        try {
-          const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/health`, {
-            cache: "no-store",
-            signal: attempt.signal,
-          });
-          const result = (await response.json()) as { success?: boolean };
-          if (response.ok && result.success) {
-            setBackendReady(true);
-            return;
-          }
-        } catch {
-          // Retry while the backend is starting or temporarily unavailable.
-        } finally {
-          window.clearTimeout(timeout);
-          controller.signal.removeEventListener("abort", stopAttempt);
-        }
+  //       try {
+  //         const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/health`, {
+  //           cache: "no-store",
+  //           signal: attempt.signal,
+  //         });
+  //         const result = (await response.json()) as { success?: boolean };
+  //         if (response.ok && result.success) {
+  //           setBackendReady(true);
+  //           return;
+  //         }
+  //       } catch {
+  //         // Retry while the backend is starting or temporarily unavailable.
+  //       } finally {
+  //         window.clearTimeout(timeout);
+  //         controller.signal.removeEventListener("abort", stopAttempt);
+  //       }
 
-        if (controller.signal.aborted) return;
-        await new Promise<void>((resolve) => {
-          let retryTimer: number;
-          const stopRetry = () => {
-            window.clearTimeout(retryTimer);
-            controller.signal.removeEventListener("abort", stopRetry);
-            resolve();
-          };
-          retryTimer = window.setTimeout(() => {
-            controller.signal.removeEventListener("abort", stopRetry);
-            resolve();
-          }, 2_000);
-          controller.signal.addEventListener("abort", stopRetry, { once: true });
-        });
-      }
-    }
+  //       if (controller.signal.aborted) return;
+  //       await new Promise<void>((resolve) => {
+  //         let retryTimer: number;
+  //         const stopRetry = () => {
+  //           window.clearTimeout(retryTimer);
+  //           controller.signal.removeEventListener("abort", stopRetry);
+  //           resolve();
+  //         };
+  //         retryTimer = window.setTimeout(() => {
+  //           controller.signal.removeEventListener("abort", stopRetry);
+  //           resolve();
+  //         }, 2_000);
+  //         controller.signal.addEventListener("abort", stopRetry, { once: true });
+  //       });
+  //     }
+  //   }
 
-    void waitForBackend();
-    return () => controller.abort();
-  }, []);
+  //   void waitForBackend();
+  //   return () => controller.abort();
+  // }, []);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();

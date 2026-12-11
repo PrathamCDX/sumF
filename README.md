@@ -1,26 +1,33 @@
 # Briefly frontend
 
-Briefly takes a public article URL and displays a concise summary from the backend API.
+The frontend accepts a public article URL and displays a concise summary from the backend API.
 
-## Start the app locally
+## Requirements
 
-Start the backend first by following the setup and run instructions in [`../backend/README.md`](../backend/README.md). The backend should be available at `http://localhost:8000`.
+- Node.js and npm
+- The Briefly backend running locally (see [`../backend/README.md`](../backend/README.md))
 
-In a second terminal, from the `frontend` directory:
+## Set up and start
+
+From the repository root, open a terminal and configure the backend URL:
 
 ```bash
+cd frontend
+cp .env.example .env
 npm install
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000).
+Open [http://localhost:3000](http://localhost:3000). Keep the frontend process running in this terminal. Start the backend in a second terminal by following its README.
 
-## Backend URL
+The frontend checks the backend's `/health` endpoint on launch and retries every two seconds while showing a loading screen. Once the backend responds, paste a public article URL and choose **Summarize**.
 
-The frontend reads the backend origin from `frontend/.env`:
+## Configuration
+
+Set `NEXT_PUBLIC_API_URL` in `.env` to the backend origin, without a trailing slash. For a local backend, use:
 
 ```env
 NEXT_PUBLIC_API_URL=http://localhost:8000
 ```
 
-Change the value if the backend runs elsewhere, then restart the frontend dev server. On launch, the frontend checks the backend's `/health` endpoint and retries every two seconds while showing a loading screen. Once the backend is available, paste a public article URL and choose **Summarize**.
+Restart the frontend dev server after changing this value. Do not put secrets in `NEXT_PUBLIC_` variables; Next.js exposes them to the browser.
