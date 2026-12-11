@@ -20,7 +20,7 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000). Keep the frontend process running in this terminal. Start the backend in a second terminal by following its README.
 
-The frontend checks the backend's `/health` endpoint on launch and retries every two seconds while showing a loading screen. Once the backend responds, paste a public article URL and choose **Summarize**.
+Once both servers are running, paste a public article URL and choose **Summarize**. The summary request shows its own loading state while the backend processes the page.
 
 ## Configuration
 

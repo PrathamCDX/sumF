@@ -161,24 +161,6 @@ h1 {
   font-size: 13px;
 }
 
-.startup-screen {
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 32px;
-  background-color: var(--paper);
-  background-image: radial-gradient(#d9dbd1 0.65px, transparent 0.65px);
-  background-size: 19px 19px;
-  text-align: center;
-}
-
-.startup-icon { width: 40px; height: 40px; border-radius: 12px; font-size: 22px; }
-.startup-spinner { width: 22px; height: 22px; margin-top: 30px; border: 2px solid #d8ded9; border-top-color: var(--green); border-radius: 50%; animation: spin .75s linear infinite; }
-.startup-screen h1 { margin-top: 20px; font-size: 28px; letter-spacing: -0.6px; }
-.startup-screen p { max-width: 340px; margin: 10px 0 0; color: var(--muted); font-size: 13px; line-height: 1.7; }
-
 .error { color: #a34037; }
 .spinner { width: 15px; height: 15px; border: 2px solid #d8ded9; border-top-color: var(--green); border-radius: 50%; animation: spin .75s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }

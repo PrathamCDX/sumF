@@ -1,6 +1,7 @@
 "use client";
 
-import { type FormEvent, useEffect, useState } from "react";
+import axios from "axios";
+import { type FormEvent, useState } from "react";
 import type { ReactNode } from "react";
 
 type SummaryResponse = {
@@ -91,59 +92,10 @@ function MarkdownViewer({ content }: { content: string }) {
 }
 
 export default function Home() {
-  const [backendReady, setBackendReady] = useState(true);
   const [url, setUrl] = useState("");
   const [summary, setSummary] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
-
-  // useEffect(() => {
-  //   const controller = new AbortController();
-
-  //   async function waitForBackend() {
-  //     while (!controller.signal.aborted) {
-  //       const attempt = new AbortController();
-  //       const stopAttempt = () => attempt.abort();
-  //       controller.signal.addEventListener("abort", stopAttempt, { once: true });
-  //       const timeout = window.setTimeout(stopAttempt, 10_000);
-
-  //       try {
-  //         const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/health`, {
-  //           cache: "no-store",
-  //           signal: attempt.signal,
-  //         });
-  //         const result = (await response.json()) as { success?: boolean };
-  //         if (response.ok && result.success) {
-  //           setBackendReady(true);
-  //           return;
-  //         }
-  //       } catch {
-  //         // Retry while the backend is starting or temporarily unavailable.
-  //       } finally {
-  //         window.clearTimeout(timeout);
-  //         controller.signal.removeEventListener("abort", stopAttempt);
-  //       }
-
-  //       if (controller.signal.aborted) return;
-  //       await new Promise<void>((resolve) => {
-  //         let retryTimer: number;
-  //         const stopRetry = () => {
-  //           window.clearTimeout(retryTimer);
-  //           controller.signal.removeEventListener("abort", stopRetry);
-  //           resolve();
-  //         };
-  //         retryTimer = window.setTimeout(() => {
-  //           controller.signal.removeEventListener("abort", stopRetry);
-  //           resolve();
-  //         }, 2_000);
-  //         controller.signal.addEventListener("abort", stopRetry, { once: true });
-  //       });
-  //     }
-  //   }
-
-  //   void waitForBackend();
-  //   return () => controller.abort();
-  // }, []);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -152,40 +104,26 @@ export default function Home() {
     setSummary("");
 
     try {
-      const response = await fetch(
+      const { data: result } = await axios.post<SummaryResponse>(
         `${process.env.NEXT_PUBLIC_API_URL}/api/summarize`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ webUrl: url }),
-        },
+        { webUrl: url },
       );
-      const result = (await response.json()) as SummaryResponse;
 
-      if (!response.ok || !result.success || !result.data?.summary) {
+      if (!result.success || !result.data?.summary) {
         throw new Error(result.message || "Unable to summarize this page.");
       }
       setSummary(result.data.summary);
     } catch (cause) {
       setError(
-        cause instanceof Error
-          ? cause.message
-          : "Something went wrong. Please try again.",
+        axios.isAxiosError<SummaryResponse>(cause)
+          ? cause.response?.data?.message ?? "Unable to reach the backend. Please try again."
+          : cause instanceof Error
+            ? cause.message
+            : "Something went wrong. Please try again.",
       );
     } finally {
       setLoading(false);
     }
-  }
-
-  if (!backendReady) {
-    return (
-      <main className="startup-screen" role="status" aria-live="polite">
-        <span className="wordmark-icon startup-icon" aria-hidden="true">B</span>
-        <span className="startup-spinner" aria-hidden="true" />
-        <h1>Waking things up</h1>
-        <p>Connecting to Briefly. This can take a moment while the backend starts.</p>
-      </main>
-    );
   }
 
   return (
